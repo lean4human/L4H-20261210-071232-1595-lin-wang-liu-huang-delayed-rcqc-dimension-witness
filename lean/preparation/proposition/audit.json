@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The Bell amplitudes vanish for unequal input program and remote indices. The Hadamard gives opposite signs for the one branch at program output one.",
+      "clause": "bell-circuit",
+      "conclusion": "The amplitude sum is in program, data, remote order and describes the state immediately before the measurements.",
+      "definitions": "Fig. 3 uses the normalized Bell pair on program and remote registers. The controlled gate acts on program and data before a Hadamard on the program.",
+      "dependencies": "The target uses Mathlib finite indices, matrices and complex amplitudes. The pinned circuit_coordinates lemma records the same post-gate amplitudes.",
+      "hypotheses": "The data register is a pure Euclidean unit vector. Normalizing the Bell vector by the square root of two fixes the other input.",
+      "nonvacuity": "Both computational-basis data inputs meet the unit hypothesis, and the Bell state has squared norm one.",
+      "quantifiers": "The circuit amplitudes are defined for each data vector and all three binary register coordinates.",
+      "scope_and_credit": "The circuit is the specific example in Fig. 3 and §III. The Bell input is described in §II A and follows the notation of Fig. 1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Mixed program indices yield zero transition amplitude, and zero angles still give two unitary gates.",
+      "clause": "controlled-gates",
+      "conclusion": "The controlled gate selects A on the zero program branch and B on the one branch, preserving the program index.",
+      "definitions": "The gate A is diagonal with phase beta plus delta. The gate B has upper-right entry minus one and lower-left phase beta minus delta.",
+      "dependencies": "DelayedRCQC.phase denotes the complex exponential of a real angle times the imaginary unit.",
+      "hypotheses": "The input and output matrix bases are computational, as specified immediately before Eq. (3).",
+      "nonvacuity": "For beta and delta zero the matrices are the identity and the signed coordinate exchange, so the gate family has admissible members.",
+      "quantifiers": "The two gate matrices are defined for each real beta and delta and each pair of binary data indices.",
+      "scope_and_credit": "The matrices are the two summands of the decomposition in Eq. (3) and the controlled gates in Fig. 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The four labels zero through three give pairs (0,0), (0,1), (1,0), and (1,1) in that order.",
+      "clause": "data-projectors-and-labels",
+      "conclusion": "The first preparation labeling is x equals twice m plus n. The Lean quotient by two recovers m and its remainder recovers n.",
+      "definitions": "The computational-basis program output is measured after the Hadamard. The two data effects are the rank-one projector and its complement.",
+      "dependencies": "The program coordinate of circuitState is selected directly. DelayedRCQC.dataProjector acts by multiplication on the data coordinate.",
+      "hypotheses": "The vector b has Euclidean norm one, so the outer product and its complement are orthogonal projectors.",
+      "nonvacuity": "The pinned construction gives probability one quarter for each of these four pairs, as recorded by correlator_table.",
+      "quantifiers": "Every pair of binary program and data outputs contributes one of the four preparation labels.",
+      "scope_and_credit": "Page 5, §III specifies the data projectors and lists the first labeling as 0, 1, 2, 3 in tuple order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The squared cosine and sine sum to one, including gamma zero and pi when a coefficient vanishes.",
+      "clause": "remote-settings",
+      "conclusion": "The ket has conjugated coefficients with the negative half-angle phases in the unconjugated a0 and a1, as in the source.",
+      "definitions": "The remote outcome-zero ket is the complex conjugate of the coefficient vector from Eq. (3). The other effect is its orthogonal complement.",
+      "dependencies": "The remote definition uses the complex phase and real cosine and sine. The joint probability contracts against the conjugate of the ket.",
+      "hypotheses": "The angle gamma is selected for the setting y. A common scalar phase from alpha drops out of both projectors.",
+      "nonvacuity": "Both settings have normalized outcome-zero vectors. The pinned construction uses gamma zero subscript equal to pi over two and gamma one subscript equal to pi.",
+      "quantifiers": "For each of two settings indexed by y the remote outcome belongs to the set containing zero and one.",
+      "scope_and_credit": "The remote measurement appears immediately after Eq. (3) and in §III on page 5 where the two measurement settings are introduced.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal gamma values are allowed inputs to the witness expression. The existential claim allows the two values to differ.",
+      "clause": "shared-parameters",
+      "conclusion": "Both circuitState through projected and the remote vector receive the same beta and delta at each setting.",
+      "definitions": "Beta and delta occur together in the controlled gates and in the remote vector. The setting selects gamma alone.",
+      "dependencies": "The conditional in jointProb selects gamma zero subscript for setting zero and gamma one subscript for setting one.",
+      "hypotheses": "The shared values are required by the consistency condition in §III, page 5, left column.",
+      "nonvacuity": "The pinned construction uses one shared pair of gate angles for its two distinct gamma values.",
+      "quantifiers": "For each input the existential parameters are chosen once, and both settings use that same pair of gate angles.",
+      "scope_and_credit": "The paper optimizes beta, delta, both gammas and b for a given initial state. The statement uses that same dependence on d.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero preparation is excluded by the final conjunction. At conditional probability zero or one the correlator is minus one or one respectively.",
+      "clause": "conditional-born-correlator",
+      "conclusion": "Dividing the joint probability by the preparation probability gives p(0|x,y). The binary complementary outcome makes the difference equal to twice this ratio minus one.",
+      "definitions": "The preparation probability sums projected squared amplitudes. The outcome-zero joint probability sums the squared amplitudes after remote contraction.",
+      "dependencies": "The sums use Mathlib Complex.normSq on finite coordinates. Projector completeness accounts for the second binary outcome.",
+      "hypotheses": "All preparation probabilities are positive for the witnesses in the target, making the displayed conditional probability well defined.",
+      "nonvacuity": "The pinned correlator_table provides positive probability for all four divisions in each witness.",
+      "quantifiers": "The Born probabilities and correlator are indexed by four preparation labels and two remote settings.",
+      "scope_and_credit": "The correlator is from Eq. (2) and the conditional probability is from §II B and the Appendix, as applied to the Fig. 3 circuit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality at four is within the classical bound, so it fails the final Lean inequality.",
+      "clause": "signed-witness",
+      "conclusion": "The target preserves the eight-term sign pattern and asks for a strict violation of the upper bound.",
+      "definitions": "The coefficient rows for x equal to zero, one, two and three are (+,-), (-,+), (-,-), (+,+).",
+      "dependencies": "DelayedRCQC.S evaluates DelayedRCQC.E at the first-labeling indices with the signs and order in Eq. (2).",
+      "hypotheses": "Eq. (2) supplies a classical upper bound of four under §II B and Fig. 2(b). Its assumptions describe the classical comparison model.",
+      "nonvacuity": "The pinned correlator calculation gives four times the square root of two, which is strictly greater than four.",
+      "quantifiers": "The witness uses each of the eight pairs of preparation and measurement labels exactly once.",
+      "scope_and_credit": "Lin, Wang, Liu and Huang apply the witness from their reference [40] to the Fig. 3 circuit. The original conjecture concerns this application.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both computational-basis inputs are included. The zero input is excluded by the norm condition and equality at four cannot satisfy the conclusion.",
+      "clause": "universal-violation",
+      "conclusion": "The witnesses must make the frozen first-labeling value of S strictly exceed four, thereby furnishing an appropriate labeling in the paper.",
+      "definitions": "The finite domains have two complex coordinates for the data and measurement kets, four preparation labels and two remote settings.",
+      "dependencies": "The goal uses Mathlib and the local circuit definitions. The separate proof candidate cites the fixed TrureTuring result with the same claim.",
+      "hypotheses": "Input norm one is the antecedent. Measurement norm one and positive probability of every preparation are required of the existential witnesses.",
+      "nonvacuity": "The upstream theorem covers all unit inputs and discharges the positive-probability conjunct using one quarter for each label.",
+      "quantifiers": "For every Euclidean-unit complex data vector the goal requires four real angles and a Euclidean-unit complex measurement vector.",
+      "scope_and_credit": "The authors conjecture existence with an appropriate labeling on page 5. The frozen target specifies the first listed labeling and explicit positivity.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a36e37dbed734db9a1559bab039e652a61935393b764dde6d5d25a5ee8ec2793",
+  "repository": "lean4human/L4H-20261210-071232-1595-lin-wang-liu-huang-delayed-rcqc-dimension-witness",
+  "reviewer_operation": "site-review-Vbkr9AluFotXwBvg7bIg4kflMNXKSmmSe76cirf8kPE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The eight clause pairs cover the circuit, its gate branches, data projectors, first preparation labeling, both remote settings and shared gate parameters, conditional Born correlations, the signed witness, and the universal existence statement with strict violation. The frozen first labeling is one of the labeling strategies offered on page 5. Its explicit positivity makes each conditional defined. Eq. (2) is the classical comparison bound and Fig. 4(c) records numerical evidence on the 900 sampled inputs.",
+  "source_digest": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178",
+  "target_id": "proposition"
+}
