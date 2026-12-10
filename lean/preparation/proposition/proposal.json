@@ -1,0 +1,120 @@
+{
+  "clauses": [
+    {
+      "excerpt": "In the delayed 1-U-M remote-controlled quantum computing circuit of Fig. 3, the program and remote-control qubits start in $(|00\\rangle+|11\\rangle)/\\sqrt{2}$. The data qubit starts in a unit state $|d\\rangle\\in\\mathbb{C}^2$.",
+      "id": "bell-circuit",
+      "lean_fragment": "private noncomputable def DelayedRCQC.bellCoefficients : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, 1]\n\nprivate noncomputable def DelayedRCQC.bellVector : Fin 2 × Fin 2 → ℂ :=\n  fun ij => DelayedRCQC.bellCoefficients ij.1 ij.2 / (Real.sqrt 2 : ℂ)\n\nprivate noncomputable def DelayedRCQC.pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n\nprivate noncomputable def DelayedRCQC.pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\nprivate noncomputable def DelayedRCQC.hadamard : Matrix (Fin 2) (Fin 2) ℂ :=\n  ((Real.sqrt 2 / 2 : ℝ) : ℂ) • (DelayedRCQC.pauliX + DelayedRCQC.pauliZ)\n\n/-- Fig. 3 state before measurement, in program, data, remote order. -/\nnoncomputable def DelayedRCQC.circuitState (d : Fin 2 → ℂ) (β δ : ℝ) :\n    (Fin 2 × Fin 2 × Fin 2) → ℂ :=\n  fun k => ∑ p : Fin 2,\n    DelayedRCQC.hadamard k.1 p *\n      ∑ p' : Fin 2, ∑ j : Fin 2, DelayedRCQC.controlledGate β δ p p' k.2.1 j *\n        DelayedRCQC.bellVector (p', k.2.2) * d j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The program branch $0$ applies $A$ to the data qubit and branch $1$ applies $B$, where\n$$\nA=\\begin{pmatrix}1&0\\\\0&e^{\\mathrm{i}(\\beta+\\delta)}\\end{pmatrix},\n\\qquad\nB=\\begin{pmatrix}0&-1\\\\e^{\\mathrm{i}(\\beta-\\delta)}&0\\end{pmatrix}.\n$$",
+      "id": "controlled-gates",
+      "lean_fragment": "private noncomputable def DelayedRCQC.phase (t : ℝ) : ℂ :=\n  Complex.exp ((t : ℂ) * Complex.I)\n\nnoncomputable def DelayedRCQC.gateA (β δ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, DelayedRCQC.phase (β + δ)]\n\nnoncomputable def DelayedRCQC.gateB (β δ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![0, -1; DelayedRCQC.phase (β - δ), 0]\n\nprivate noncomputable def DelayedRCQC.controlledGate (β δ : ℝ) (p p' i j : Fin 2) : ℂ :=\n  (if p = 0 ∧ p' = 0 then 1 else 0) * DelayedRCQC.gateA β δ i j +\n    (if p = 1 ∧ p' = 1 then 1 else 0) * DelayedRCQC.gateB β δ i j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Apply a Hadamard to the program qubit and measure it in the computational basis, obtaining $m\\in\\{0,1\\}$. Measure the data qubit with projectors $|b\\rangle\\langle b|$ and $I-|b\\rangle\\langle b|$, with outcomes $n=0$ and $n=1$, respectively. Use the paper's first preparation labeling $x=2m+n$.",
+      "id": "data-projectors-and-labels",
+      "lean_fragment": "noncomputable def DelayedRCQC.dataProjector (b : Fin 2 → ℂ) (n : Fin 2) :\n    Matrix (Fin 2) (Fin 2) ℂ :=\n  if n = 0 then vecMulVec b (star b) else 1 - vecMulVec b (star b)\n\nprivate noncomputable def DelayedRCQC.projected\n    (d b : Fin 2 → ℂ) (β δ : ℝ) (x : Fin 4) (r i : Fin 2) : ℂ :=\n  ∑ j : Fin 2,\n    DelayedRCQC.dataProjector b ⟨x.val % 2, Nat.mod_lt _ (by norm_num)⟩ i j *\n      DelayedRCQC.circuitState d β δ (⟨x.val / 2, by omega⟩, j, r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At setting $y\\in\\{0,1\\}$, remote outcome $r=0$ projects onto $|P_y^*\\rangle=\\overline{a_0(y)}|0\\rangle+\\overline{a_1(y)}|1\\rangle$ and outcome $r=1$ uses the complementary projector. Up to a global phase,\n$$\na_0(y)=e^{-\\mathrm{i}(\\beta+\\delta)/2}\\cos(\\gamma_y/2),\n\\qquad\na_1(y)=e^{-\\mathrm{i}(\\beta-\\delta)/2}\\sin(\\gamma_y/2).\n$$",
+      "id": "remote-settings",
+      "lean_fragment": "/-- The remote outcome-zero vector from Eq. (3), with global phase fixed. -/\nnoncomputable def DelayedRCQC.remote (β δ γ : ℝ) : Fin 2 → ℂ :=\n  ![conj (DelayedRCQC.phase (-(β + δ) / 2) * (Real.cos (γ / 2) : ℂ)),\n    conj (DelayedRCQC.phase (-(β - δ) / 2) * (Real.sin (γ / 2) : ℂ))]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The gate parameters $\\beta$ and $\\delta$ are shared by the circuit and both remote settings. The parameters and the data measurement may be chosen separately for each $|d\\rangle$.",
+      "id": "shared-parameters",
+      "lean_fragment": "noncomputable def DelayedRCQC.jointProb (d : Fin 2 → ℂ) (β δ γ₀ γ₁ : ℝ) (b : Fin 2 → ℂ)\n    (x : Fin 4) (y : Fin 2) : ℝ :=\n  ∑ i : Fin 2, Complex.normSq (∑ r : Fin 2,\n    conj (DelayedRCQC.remote β δ (if y = 0 then γ₀ else γ₁) r) *\n      DelayedRCQC.projected d b β δ x r i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $p(r\\mid x,y)$ be the conditional Born probability of the remote outcome. With $E_{xy}=p(0\\mid x,y)-p(1\\mid x,y)$",
+      "id": "conditional-born-correlator",
+      "lean_fragment": "/-- Born probability of preparation x = 2m + n. -/\nnoncomputable def DelayedRCQC.prepProb (d : Fin 2 → ℂ) (β δ : ℝ) (b : Fin 2 → ℂ)\n    (x : Fin 4) : ℝ :=\n  ∑ r : Fin 2, ∑ i : Fin 2, Complex.normSq (DelayedRCQC.projected d b β δ x r i)\n\n/-- Joint probability of preparation x and remote outcome zero at setting y. -/\nnoncomputable def DelayedRCQC.jointProb (d : Fin 2 → ℂ) (β δ γ₀ γ₁ : ℝ) (b : Fin 2 → ℂ)\n    (x : Fin 4) (y : Fin 2) : ℝ :=\n  ∑ i : Fin 2, Complex.normSq (∑ r : Fin 2,\n    conj (DelayedRCQC.remote β δ (if y = 0 then γ₀ else γ₁) r) *\n      DelayedRCQC.projected d b β δ x r i)\n\nnoncomputable def DelayedRCQC.E (d : Fin 2 → ℂ) (β δ γ₀ γ₁ : ℝ) (b : Fin 2 → ℂ)\n    (x : Fin 4) (y : Fin 2) : ℝ :=\n  2 * (DelayedRCQC.jointProb d β δ γ₀ γ₁ b x y / DelayedRCQC.prepProb d β δ b x) - 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nS=E_{00}-E_{01}-E_{10}+E_{11}-E_{20}-E_{21}+E_{30}+E_{31}.\n$$",
+      "id": "signed-witness",
+      "lean_fragment": "noncomputable def DelayedRCQC.S (d : Fin 2 → ℂ) (β δ γ₀ γ₁ : ℝ) (b : Fin 2 → ℂ) : ℝ :=\n  DelayedRCQC.E d β δ γ₀ γ₁ b 0 0 - DelayedRCQC.E d β δ γ₀ γ₁ b 0 1 -\n    DelayedRCQC.E d β δ γ₀ γ₁ b 1 0 + DelayedRCQC.E d β δ γ₀ γ₁ b 1 1 -\n    DelayedRCQC.E d β δ γ₀ γ₁ b 2 0 - DelayedRCQC.E d β δ γ₀ γ₁ b 2 1 +\n    DelayedRCQC.E d β δ γ₀ γ₁ b 3 0 + DelayedRCQC.E d β δ γ₀ γ₁ b 3 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every unit data state $|d\\rangle$ there exist $\\beta,\\delta,\\gamma_0,\\gamma_1\\in\\mathbb{R}$ and a unit vector $|b\\rangle\\in\\mathbb{C}^2$ for which all four preparation labels occur with positive probability and $S>4$.",
+      "id": "universal-violation",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ d : Fin 2 → ℂ, ‖(WithLp.toLp 2 d : EuclideanSpace ℂ (Fin 2))‖ = 1 →\n    ∃ β δ γ₀ γ₁ : ℝ, ∃ b : Fin 2 → ℂ,\n      ‖(WithLp.toLp 2 b : EuclideanSpace ℂ (Fin 2))‖ = 1 ∧\n        (∀ x : Fin 4, 0 < DelayedRCQC.prepProb d β δ b x) ∧\n        4 < DelayedRCQC.S d β δ γ₀ γ₁ b",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6337788a3208e3dd3c1e3c1d23c05e9c12b39d3e",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition makes the first preparation labeling and the positivity of each conditioning event explicit. A proof establishes the strict violation for every unit data ket and settles the authors’ existential labeling claim.",
+      "credit": "Peicun Lin, Dongyang Wang, Yong Liu and Anqi Huang pose the conjecture in arXiv:2606.31103v1, §III, page 5, and report finite-grid evidence in Fig. 4(c). TrureTuring supplies the fixed formal proof of the first-labeling proposition.",
+      "motivation": "Violating the witness for any given pure data input supplies a semi-device-independent certificate against the two-dimensional classical model with preshared correlations under the causal assumptions of §II B.",
+      "statement": "In the delayed 1-U-M remote-controlled quantum computing circuit of Fig. 3, the program and remote-control qubits start in $(|00\\rangle+|11\\rangle)/\\sqrt{2}$. The data qubit starts in a unit state $|d\\rangle\\in\\mathbb{C}^2$. The program branch $0$ applies $A$ to the data qubit and branch $1$ applies $B$, where\n$$\nA=\\begin{pmatrix}1&0\\\\0&e^{\\mathrm{i}(\\beta+\\delta)}\\end{pmatrix},\n\\qquad\nB=\\begin{pmatrix}0&-1\\\\e^{\\mathrm{i}(\\beta-\\delta)}&0\\end{pmatrix}.\n$$\nApply a Hadamard to the program qubit and measure it in the computational basis, obtaining $m\\in\\{0,1\\}$. Measure the data qubit with projectors $|b\\rangle\\langle b|$ and $I-|b\\rangle\\langle b|$, with outcomes $n=0$ and $n=1$, respectively. Use the paper's first preparation labeling $x=2m+n$.\n\nAt setting $y\\in\\{0,1\\}$, remote outcome $r=0$ projects onto $|P_y^*\\rangle=\\overline{a_0(y)}|0\\rangle+\\overline{a_1(y)}|1\\rangle$ and outcome $r=1$ uses the complementary projector. Up to a global phase,\n$$\na_0(y)=e^{-\\mathrm{i}(\\beta+\\delta)/2}\\cos(\\gamma_y/2),\n\\qquad\na_1(y)=e^{-\\mathrm{i}(\\beta-\\delta)/2}\\sin(\\gamma_y/2).\n$$\nLet $p(r\\mid x,y)$ be the conditional Born probability of the remote outcome. With $E_{xy}=p(0\\mid x,y)-p(1\\mid x,y)$, the dimension witness in Eq. (2) is\n$$\nS=E_{00}-E_{01}-E_{10}+E_{11}-E_{20}-E_{21}+E_{30}+E_{31}.\n$$\n\nProve that for every unit data state $|d\\rangle$ there exist $\\beta,\\delta,\\gamma_0,\\gamma_1\\in\\mathbb{R}$ and a unit vector $|b\\rangle\\in\\mathbb{C}^2$ for which all four preparation labels occur with positive probability and $S>4$.",
+      "title": "Lin–Wang–Liu–Huang conjecture on the delayed RCQC dimension witness S"
+    },
+    "zh": {
+      "contribution": "冻结命题规定采用论文的第一种制备标号，并明确每个条件概率的分母为正。证明任意单位数据态都能严格突破界 4，即给出了原文所求的一种合适标号。",
+      "credit": "Peicun Lin、Dongyang Wang、Yong Liu 和 Anqi Huang 在 arXiv:2606.31103v1 第 III 节第 5 页提出猜想，并在图 4(c) 报告有限网格证据。第一种标号下的固定形式化证明来自 TrureTuring。",
+      "motivation": "在论文第 II B 节的因果假设下，任给纯数据输入的见证违背可以半设备无关地排除允许预共享关联的二维经典模型。",
+      "statement": "考虑图 3 的延迟 1-U-M 遥控量子计算电路。程序量子比特和远程控制量子比特初始处于贝尔态 $(|00\\rangle+|11\\rangle)/\\sqrt{2}$，数据量子比特初始处于单位态 $|d\\rangle\\in\\mathbb{C}^2$。程序分支 $0$ 对数据量子比特施加 $A$，分支 $1$ 施加 $B$，其中\n$$\nA=\\begin{pmatrix}1&0\\\\0&e^{\\mathrm{i}(\\beta+\\delta)}\\end{pmatrix},\n\\qquad\nB=\\begin{pmatrix}0&-1\\\\e^{\\mathrm{i}(\\beta-\\delta)}&0\\end{pmatrix}.\n$$\n对程序量子比特施加 Hadamard 门，再在计算基下测量，得到 $m\\in\\{0,1\\}$。以投影 $|b\\rangle\\langle b|$ 和 $I-|b\\rangle\\langle b|$ 测量数据量子比特，分别对应结果 $n=0$ 和 $n=1$。采用原文的第一种制备标号 $x=2m+n$。\n\n远程测量设置为 $y\\in\\{0,1\\}$ 时，结果 $r=0$ 对应向量 $|P_y^*\\rangle=\\overline{a_0(y)}|0\\rangle+\\overline{a_1(y)}|1\\rangle$ 所张成的子空间上的投影，结果 $r=1$ 对应互补投影。略去整体相位，有\n$$\na_0(y)=e^{-\\mathrm{i}(\\beta+\\delta)/2}\\cos(\\gamma_y/2),\n\\qquad\na_1(y)=e^{-\\mathrm{i}(\\beta-\\delta)/2}\\sin(\\gamma_y/2).\n$$\n记 $p(r\\mid x,y)$ 为远程结果的条件 Born 概率。令 $E_{xy}=p(0\\mid x,y)-p(1\\mid x,y)$，则式 (2) 的维数见证为\n$$\nS=E_{00}-E_{01}-E_{10}+E_{11}-E_{20}-E_{21}+E_{30}+E_{31}.\n$$\n\n证明对于每个单位数据态 $|d\\rangle$，都存在 $\\beta,\\delta,\\gamma_0,\\gamma_1\\in\\mathbb{R}$ 和一个单位向量 $|b\\rangle\\in\\mathbb{C}^2$，使四种制备标号各自出现的概率均为正，且 $S>4$。",
+      "title": "Lin–Wang–Liu–Huang 的延迟遥控量子计算维数见证 S 猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-071232-1595-lin-wang-liu-huang-delayed-rcqc-dimension-witness",
+  "review_scope": {
+    "boundary_cases": "Both basis kets satisfy the unit input condition. Each realized label must have positive preparation probability, and S equal to four falls within the classical bound.",
+    "correspondence": {
+      "conclusion": "For every permitted input, some four real angles and a data projector give strict S > 4 in the first labeling.",
+      "correspondence": "The first labeling is among the choices in the paper. Positive marginal probabilities make the four conditional Born probabilities legitimate, so the frozen proposition implies the source conjecture.",
+      "definitions": "Fig. 3 and Eq. (3) fix the Bell-input circuit, gates and two remote projectors. Eq. (2) fixes the binary-correlation witness. The first labeling maps the outcomes to x = 2m + n.",
+      "hypotheses": "The input is a unit ket in two complex coordinates. The measurement ket is unit and the gate parameters are shared. Each preparation must have positive Born probability at the chosen parameters.",
+      "reviewer": "site-review-Vbkr9AluFotXwBvg7bIg4kflMNXKSmmSe76cirf8kPE",
+      "scope": "This is the Fig. 3 witness with preshared classical correlations as the comparison. The paper’s grid evidence is finite. The earlier determinant witness and the generalizations in §IV have distinct scopes.",
+      "source_statement": "The final sentence of the right column of §III, page 5, asks for a violation of S ≤ 4 for arbitrary initial data and an appropriate labeling. The two tested labelings are listed in the same paragraph."
+    },
+    "dependencies": "The target uses Mathlib finite matrix and complex probability expressions. The separate proof candidate imports the fixed TrureTuring module at 1161e97e2525bf5f234321685d4420c8c52f30a4 for result : claim.",
+    "domains": "The data and measurement kets use Euclidean two-dimensional complex coordinates. The angles are real, x ranges over four labels, and y and the remote measurement outcome each range over two labels.",
+    "nonvacuity": "The input domain contains both basis kets. The pinned result and its correlator_table cover all unit data states with four positive marginals and a strict witness value.",
+    "preparer": "site-publication-6337788a3208e3dd3c1e3c1d23c05e9c12b39d3e",
+    "reviewer": "site-review-Vbkr9AluFotXwBvg7bIg4kflMNXKSmmSe76cirf8kPE",
+    "source_sha256": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178",
+    "target_digest": "43acdf7a7807ee83de9f550ed86dd87c258d29ef26569e783c863868518a0e25"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Peicun Lin",
+      "Dongyang Wang",
+      "Yong Liu",
+      "Anqi Huang"
+    ],
+    "locator": "§III, printed and PDF p. 5, right column, final paragraph beginning “Similarly, for the second situation”, with the conjecture in its final sentence. The specific circuit is Fig. 3 on p. 5 and Eq. (3) on p. 4. The witness is Eq. (2) in §II B on p. 4. Fig. 4(c) on p. 6 reports the numerical evidence.",
+    "path": "README.md",
+    "prior_credit": "Lin, Wang, Liu and Huang report simulated-annealing violations at all 900 sampled input states in Fig. 4(c). TrureTuring formalizes the claim for every unit input with the first labeling in D5.S3.Quantum.Measurement.DelayedRemoteControlDimensionWitness.result.",
+    "revision": "6337788a3208e3dd3c1e3c1d23c05e9c12b39d3e",
+    "sha256": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178"
+  },
+  "source_digest": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178",
+  "sources": {
+    "README.md": {
+      "sha256": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexConjugate\nopen Matrix\n\nprivate noncomputable def DelayedRCQC.phase (t : ℝ) : ℂ :=\n  Complex.exp ((t : ℂ) * Complex.I)\n\nnoncomputable def DelayedRCQC.gateA (β δ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, DelayedRCQC.phase (β + δ)]\n\nnoncomputable def DelayedRCQC.gateB (β δ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![0, -1; DelayedRCQC.phase (β - δ), 0]\n\nprivate noncomputable def DelayedRCQC.controlledGate (β δ : ℝ) (p p' i j : Fin 2) : ℂ :=\n  (if p = 0 ∧ p' = 0 then 1 else 0) * DelayedRCQC.gateA β δ i j +\n    (if p = 1 ∧ p' = 1 then 1 else 0) * DelayedRCQC.gateB β δ i j\n\nprivate noncomputable def DelayedRCQC.bellCoefficients : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, 1]\n\nprivate noncomputable def DelayedRCQC.bellVector : Fin 2 × Fin 2 → ℂ :=\n  fun ij => DelayedRCQC.bellCoefficients ij.1 ij.2 / (Real.sqrt 2 : ℂ)\n\nprivate noncomputable def DelayedRCQC.pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n\nprivate noncomputable def DelayedRCQC.pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\nprivate noncomputable def DelayedRCQC.hadamard : Matrix (Fin 2) (Fin 2) ℂ :=\n  ((Real.sqrt 2 / 2 : ℝ) : ℂ) • (DelayedRCQC.pauliX + DelayedRCQC.pauliZ)\n\n/-- Fig. 3 state before measurement, in program, data, remote order. -/\nnoncomputable def DelayedRCQC.circuitState (d : Fin 2 → ℂ) (β δ : ℝ) :\n    (Fin 2 × Fin 2 × Fin 2) → ℂ :=\n  fun k => ∑ p : Fin 2,\n    DelayedRCQC.hadamard k.1 p *\n      ∑ p' : Fin 2, ∑ j : Fin 2, DelayedRCQC.controlledGate β δ p p' k.2.1 j *\n        DelayedRCQC.bellVector (p', k.2.2) * d j\n\n/-- The remote outcome-zero vector from Eq. (3), with global phase fixed. -/\nnoncomputable def DelayedRCQC.remote (β δ γ : ℝ) : Fin 2 → ℂ :=\n  ![conj (DelayedRCQC.phase (-(β + δ) / 2) * (Real.cos (γ / 2) : ℂ)),\n    conj (DelayedRCQC.phase (-(β - δ) / 2) * (Real.sin (γ / 2) : ℂ))]\n\nnoncomputable def DelayedRCQC.dataProjector (b : Fin 2 → ℂ) (n : Fin 2) :\n    Matrix (Fin 2) (Fin 2) ℂ :=\n  if n = 0 then vecMulVec b (star b) else 1 - vecMulVec b (star b)\n\nprivate noncomputable def DelayedRCQC.projected\n    (d b : Fin 2 → ℂ) (β δ : ℝ) (x : Fin 4) (r i : Fin 2) : ℂ :=\n  ∑ j : Fin 2,\n    DelayedRCQC.dataProjector b ⟨x.val % 2, Nat.mod_lt _ (by norm_num)⟩ i j *\n      DelayedRCQC.circuitState d β δ (⟨x.val / 2, by omega⟩, j, r)\n\n/-- Born probability of preparation x = 2m + n. -/\nnoncomputable def DelayedRCQC.prepProb (d : Fin 2 → ℂ) (β δ : ℝ) (b : Fin 2 → ℂ)\n    (x : Fin 4) : ℝ :=\n  ∑ r : Fin 2, ∑ i : Fin 2, Complex.normSq (DelayedRCQC.projected d b β δ x r i)\n\n/-- Joint probability of preparation x and remote outcome zero at setting y. -/\nnoncomputable def DelayedRCQC.jointProb (d : Fin 2 → ℂ) (β δ γ₀ γ₁ : ℝ) (b : Fin 2 → ℂ)\n    (x : Fin 4) (y : Fin 2) : ℝ :=\n  ∑ i : Fin 2, Complex.normSq (∑ r : Fin 2,\n    conj (DelayedRCQC.remote β δ (if y = 0 then γ₀ else γ₁) r) *\n      DelayedRCQC.projected d b β δ x r i)\n\nnoncomputable def DelayedRCQC.E (d : Fin 2 → ℂ) (β δ γ₀ γ₁ : ℝ) (b : Fin 2 → ℂ)\n    (x : Fin 4) (y : Fin 2) : ℝ :=\n  2 * (DelayedRCQC.jointProb d β δ γ₀ γ₁ b x y / DelayedRCQC.prepProb d β δ b x) - 1\n\n/-- The witness of Eq. (2) with the first labeling on p. 5. -/\nnoncomputable def DelayedRCQC.S (d : Fin 2 → ℂ) (β δ γ₀ γ₁ : ℝ) (b : Fin 2 → ℂ) : ℝ :=\n  DelayedRCQC.E d β δ γ₀ γ₁ b 0 0 - DelayedRCQC.E d β δ γ₀ γ₁ b 0 1 -\n    DelayedRCQC.E d β δ γ₀ γ₁ b 1 0 + DelayedRCQC.E d β δ γ₀ γ₁ b 1 1 -\n    DelayedRCQC.E d β δ γ₀ γ₁ b 2 0 - DelayedRCQC.E d β δ γ₀ γ₁ b 2 1 +\n    DelayedRCQC.E d β δ γ₀ γ₁ b 3 0 + DelayedRCQC.E d β δ γ₀ γ₁ b 3 1\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : Fin 2 → ℂ, ‖(WithLp.toLp 2 d : EuclideanSpace ℂ (Fin 2))‖ = 1 →\n    ∃ β δ γ₀ γ₁ : ℝ, ∃ b : Fin 2 → ℂ,\n      ‖(WithLp.toLp 2 b : EuclideanSpace ℂ (Fin 2))‖ = 1 ∧\n        (∀ x : Fin 4, 0 < DelayedRCQC.prepProb d β δ b x) ∧\n        4 < DelayedRCQC.S d β δ γ₀ γ₁ b\n",
+    "state": "preparing",
+    "target_digest": "43acdf7a7807ee83de9f550ed86dd87c258d29ef26569e783c863868518a0e25"
+  },
+  "target_id": "proposition"
+}
