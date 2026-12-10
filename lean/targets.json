@@ -24,6 +24,30 @@
           "value": "对每个初始数据态，在实验中得到这样的违背，便可排除允许设备间预共享关联的二维经典因果模型。"
         }
       },
+      "review": {
+        "boundary_cases": "Both basis kets satisfy the unit input condition. Each realized label must have positive preparation probability, and S equal to four falls within the classical bound.",
+        "correspondence": {
+          "conclusion": "For every permitted input, some four real angles and a data projector give strict S > 4 in the first labeling.",
+          "correspondence": "The first labeling is among the choices in the paper. Positive marginal probabilities make the four conditional Born probabilities legitimate, so the frozen proposition implies the source conjecture.",
+          "definitions": "Fig. 3 and Eq. (3) fix the Bell-input circuit, gates and two remote projectors. Eq. (2) fixes the binary-correlation witness. The first labeling maps the outcomes to x = 2m + n.",
+          "hypotheses": "The input is a unit ket in two complex coordinates. The measurement ket is unit and the gate parameters are shared. Each preparation must have positive Born probability at the chosen parameters.",
+          "reviewer": "site-review-Vbkr9AluFotXwBvg7bIg4kflMNXKSmmSe76cirf8kPE",
+          "scope": "This is the Fig. 3 witness with preshared classical correlations as the comparison. The paper’s grid evidence is finite. The earlier determinant witness and the generalizations in §IV have distinct scopes.",
+          "source_statement": "The final sentence of the right column of §III, page 5, asks for a violation of S ≤ 4 for arbitrary initial data and an appropriate labeling. The two tested labelings are listed in the same paragraph."
+        },
+        "dependencies": "The target uses Mathlib finite matrix and complex probability expressions. The separate proof candidate imports the fixed TrureTuring module at 1161e97e2525bf5f234321685d4420c8c52f30a4 for result : claim.",
+        "domains": "The data and measurement kets use Euclidean two-dimensional complex coordinates. The angles are real, x ranges over four labels, and y and the remote measurement outcome each range over two labels.",
+        "evidence": {
+          "audit_sha256": "5996ea290bcb53c641765d7bbafd64043db8f1850292a3398f4571b20078f321",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a36e37dbed734db9a1559bab039e652a61935393b764dde6d5d25a5ee8ec2793"
+        },
+        "nonvacuity": "The input domain contains both basis kets. The pinned result and its correlator_table cover all unit data states with four positive marginals and a strict witness value.",
+        "preparer": "site-publication-6337788a3208e3dd3c1e3c1d23c05e9c12b39d3e",
+        "reviewer": "site-review-Vbkr9AluFotXwBvg7bIg4kflMNXKSmmSe76cirf8kPE",
+        "source_sha256": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178",
+        "target_digest": "43acdf7a7807ee83de9f550ed86dd87c258d29ef26569e783c863868518a0e25"
+      },
       "source": {
         "authors": [
           "Peicun Lin",
@@ -37,7 +61,7 @@
         "revision": "6337788a3208e3dd3c1e3c1d23c05e9c12b39d3e",
         "sha256": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "43acdf7a7807ee83de9f550ed86dd87c258d29ef26569e783c863868518a0e25"
     }
   }
