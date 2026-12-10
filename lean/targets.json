@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-071232-1595-lin-wang-liu-huang-delayed-rcqc-dimension-witness",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "In the delayed 1-U-M remote-controlled quantum computing circuit of Fig. 3, the program and remote-control qubits start in $(|00\\rangle+|11\\rangle)/\\sqrt{2}$. The data qubit starts in a unit state $|d\\rangle\\in\\mathbb{C}^2$. The program branch $0$ applies $A$ to the data qubit and branch $1$ applies $B$, where\n$$\nA=\\begin{pmatrix}1&0\\\\0&e^{\\mathrm{i}(\\beta+\\delta)}\\end{pmatrix},\n\\qquad\nB=\\begin{pmatrix}0&-1\\\\e^{\\mathrm{i}(\\beta-\\delta)}&0\\end{pmatrix}.\n$$\nApply a Hadamard to the program qubit and measure it in the computational basis, obtaining $m\\in\\{0,1\\}$. Measure the data qubit with projectors $|b\\rangle\\langle b|$ and $I-|b\\rangle\\langle b|$, with outcomes $n=0$ and $n=1$, respectively. Use the paper's first preparation labeling $x=2m+n$.\n\nAt setting $y\\in\\{0,1\\}$, remote outcome $r=0$ projects onto $|P_y^*\\rangle=\\overline{a_0(y)}|0\\rangle+\\overline{a_1(y)}|1\\rangle$ and outcome $r=1$ uses the complementary projector. Up to a global phase,\n$$\na_0(y)=e^{-\\mathrm{i}(\\beta+\\delta)/2}\\cos(\\gamma_y/2),\n\\qquad\na_1(y)=e^{-\\mathrm{i}(\\beta-\\delta)/2}\\sin(\\gamma_y/2).\n$$\nLet $p(r\\mid x,y)$ be the conditional Born probability of the remote outcome. With $E_{xy}=p(0\\mid x,y)-p(1\\mid x,y)$, the dimension witness in Eq. (2) is\n$$\nS=E_{00}-E_{01}-E_{10}+E_{11}-E_{20}-E_{21}+E_{30}+E_{31}.\n$$\n\nProve that for every unit data state $|d\\rangle$ there exist $\\beta,\\delta,\\gamma_0,\\gamma_1\\in\\mathbb{R}$ and a unit vector $|b\\rangle\\in\\mathbb{C}^2$ for which all four preparation labels occur with positive probability and $S>4$.",
+          "title": "Lin–Wang–Liu–Huang conjecture on the delayed RCQC dimension witness S",
+          "value": "For every initial data state, a violation supplies a certificate against the two-dimensional classical causal model even when the devices share correlations."
+        },
+        "zh": {
+          "statement": "考虑图 3 的延迟 1-U-M 遥控量子计算电路。程序量子比特和远程控制量子比特初始处于贝尔态 $(|00\\rangle+|11\\rangle)/\\sqrt{2}$，数据量子比特初始处于单位态 $|d\\rangle\\in\\mathbb{C}^2$。程序分支 $0$ 对数据量子比特施加 $A$，分支 $1$ 施加 $B$，其中\n$$\nA=\\begin{pmatrix}1&0\\\\0&e^{\\mathrm{i}(\\beta+\\delta)}\\end{pmatrix},\n\\qquad\nB=\\begin{pmatrix}0&-1\\\\e^{\\mathrm{i}(\\beta-\\delta)}&0\\end{pmatrix}.\n$$\n对程序量子比特施加 Hadamard 门，再在计算基下测量，得到 $m\\in\\{0,1\\}$。以投影 $|b\\rangle\\langle b|$ 和 $I-|b\\rangle\\langle b|$ 测量数据量子比特，分别对应结果 $n=0$ 和 $n=1$。采用原文的第一种制备标号 $x=2m+n$。\n\n远程测量设置为 $y\\in\\{0,1\\}$ 时，结果 $r=0$ 对应向量 $|P_y^*\\rangle=\\overline{a_0(y)}|0\\rangle+\\overline{a_1(y)}|1\\rangle$ 所张成的子空间上的投影，结果 $r=1$ 对应互补投影。略去整体相位，有\n$$\na_0(y)=e^{-\\mathrm{i}(\\beta+\\delta)/2}\\cos(\\gamma_y/2),\n\\qquad\na_1(y)=e^{-\\mathrm{i}(\\beta-\\delta)/2}\\sin(\\gamma_y/2).\n$$\n记 $p(r\\mid x,y)$ 为远程结果的条件 Born 概率。令 $E_{xy}=p(0\\mid x,y)-p(1\\mid x,y)$，则式 (2) 的维数见证为\n$$\nS=E_{00}-E_{01}-E_{10}+E_{11}-E_{20}-E_{21}+E_{30}+E_{31}.\n$$\n\n证明对于每个单位数据态 $|d\\rangle$，都存在 $\\beta,\\delta,\\gamma_0,\\gamma_1\\in\\mathbb{R}$ 和一个单位向量 $|b\\rangle\\in\\mathbb{C}^2$，使四种制备标号各自出现的概率均为正，且 $S>4$。",
+          "title": "Lin–Wang–Liu–Huang 的延迟遥控量子计算维数见证 S 猜想",
+          "value": "对每个初始数据态，在实验中得到这样的违背，便可排除允许设备间预共享关联的二维经典因果模型。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Peicun Lin",
+          "Dongyang Wang",
+          "Yong Liu",
+          "Anqi Huang"
+        ],
+        "locator": "§III, printed and PDF p. 5, right column, final paragraph beginning “Similarly, for the second situation”, with the conjecture in its final sentence. The specific circuit is Fig. 3 on p. 5 and Eq. (3) on p. 4. The witness is Eq. (2) in §II B on p. 4. Fig. 4(c) on p. 6 reports the numerical evidence.",
+        "path": "README.md",
+        "prior_credit": "Lin, Wang, Liu and Huang report simulated-annealing violations at all 900 sampled input states in Fig. 4(c). TrureTuring formalizes the claim for every unit input with the first labeling in D5.S3.Quantum.Measurement.DelayedRemoteControlDimensionWitness.result.",
+        "revision": "6337788a3208e3dd3c1e3c1d23c05e9c12b39d3e",
+        "sha256": "f9c8d820b1fe25e618473ca8e390e296e26c24423ccfa6aeb2b797d22f630178"
+      },
+      "state": "preparing",
+      "target_digest": "43acdf7a7807ee83de9f550ed86dd87c258d29ef26569e783c863868518a0e25"
+    }
+  }
 }
